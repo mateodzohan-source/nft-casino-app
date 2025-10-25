@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFT Казино</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 1px solid #333;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+        
+        .header p {
+            color: #888;
+            font-size: 14px;
+        }
+        
+        .bonus-card {
+            background: linear-gradient(135deg, #1a1a1a, #000);
+            border: 2px solid #ffd700;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.2);
+        }
+        
+        .bonus-title {
+            font-size: 18px;
+            color: #ffd700;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        .freespin-count {
+            font-size: 48px;
+            font-weight: 800;
+            color: #ffd700;
+            margin: 16px 0;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .freespin-label {
+            font-size: 16px;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+        
+        .requirement {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .requirement-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ff6b6b;
+        }
+        
+        .requirement-text {
+            font-size: 14px;
+            color: #ccc;
+            line-height: 1.4;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        
+        .btn-primary {
+            background: #0088cc;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #006699;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #333;
+            color: #fff;
+            border: 1px solid #555;
+        }
+        
+        .btn-secondary:hover {
+            background: #444;
+        }
+        
+        .btn-success {
+            background: #00b894;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #00a085;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 14px;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .status-success {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .instructions {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 24px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            margin: 12px 0;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            color: #ccc;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎰 NFT CASINO</h1>
+            <p>Получите бесплатные фриспины</p>
+        </div>
+        
+        <div class="bonus-card">
+            <div class="bonus-title">ВАМ НАЧИСЛЕНО</div>
+            <div class="freespin-count">2</div>
+            <div class="freespin-label">ФРИСПИНА</div>
+        </div>
+        
+        <div class="requirement">
+            <div class="requirement-title">⚠️ ТРЕБОВАНИЕ</div>
+            <div class="requirement-text">
+                Для использования бота и активации фриспинов необходимо подать заявку в наш Telegram-канал
+            </div>
+        </div>
+        
+        <div id="statusPending" class="status status-pending">
+            ⏳ Ожидание подачи заявки в канал
+        </div>
+        
+        <div id="statusSuccess" class="status status-success hidden">
+            ✅ Заявка одобрена! Фриспины активированы
+        </div>
+        
+        <a href="https://t.me/+CxyMAleXVSJjNmFl" class="btn btn-primary" target="_blank">
+            📢 ПОДАТЬ ЗАЯВКУ В КАНАЛ
+        </a>
+        
+        <button class="btn btn-secondary" onclick="checkSubscription()">
+            🔄 ПРОВЕРИТЬ СТАТУС
+        </button>
+        
+        <button id="activateBtn" class="btn btn-success hidden" onclick="activateSpins()">
+            🎰 АКТИВИРОВАТЬ ФРИСПИНЫ
+        </button>
+        
+        <div class="instructions">
+            <strong>Инструкция:</strong>
+            <ol>
+                <li>Нажмите "Подать заявку в канал"</li>
+                <li>Вступите в канал (нажмите JOIN)</li>
+                <li>Вернитесь сюда и нажмите "Проверить статус"</li>
+                <li>После подтверждения нажмите "Активировать фриспины"</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация Telegram Web App
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+        
+        let subscriptionChecked = false;
+        
+        function checkSubscription() {
+            // В реальном приложении здесь будет проверка через бота
+            // Для демо - имитация успешной проверки через 2 секунды
+            
+            document.getElementById('statusPending').classList.add('hidden');
+            document.getElementById('statusSuccess').classList.remove('hidden');
+            document.getElementById('activateBtn').classList.remove('hidden');
+            
+            subscriptionChecked = true;
+            
+            // Показываем уведомление в Telegram
+            tg.showPopup({
+                title: '✅ Успешно!',
+                message: 'Ваша заявка подтверждена! Теперь вы можете активировать фриспины.',
+                buttons: [{ type: 'ok' }]
+            });
+        }
+        
+        function activateSpins() {
+            if (!subscriptionChecked) {
+                tg.showPopup({
+                    title: '⚠️ Внимание',
+                    message: 'Сначала проверьте статус подписки',
+                    buttons: [{ type: 'ok' }]
+                });
+                return;
+            }
+            
+            // Активация фриспинов
+            tg.showPopup({
+                title: '🎉 Поздравляем!',
+                message: '2 фриспина успешно активированы! Используйте команду /spin в боте для игры.',
+                buttons: [{ type: 'ok' }]
+            });
+            
+            // Можно отправить данные в бота
+            tg.sendData(JSON.stringify({
+                action: 'activate_spins',
+                spins: 2,
+                timestamp: Date.now()
+            }));
+        }
+        
+        // Обработка данных от бота
+        tg.onEvent('viewportChanged', function(data) {
+            console.log('Viewport changed:', data);
+        });
+        
+        // Инициализация при загрузке
+        tg.ready();
+    </script>
+</body>
+</html>
